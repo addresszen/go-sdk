@@ -1,3 +1,5 @@
+<img src="https://docs.addresszen.com/img/sdks/go.svg" alt="" width="72">
+
 # AddressZen Go SDK
 
 Typed calls to the AddressZen API, on the standard library alone. Go 1.26 or later.

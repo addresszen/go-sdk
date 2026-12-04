@@ -4823,7 +4823,7 @@ type UsaCassVerifiedAddress struct {
 	Firm string `json:"firm"`
 	// Letter codes returned by ZIP+4 encoding. Empty string if not present
 	Footnotes string `json:"footnotes"`
-	// Indicates whether the address was geo-coded
+	// Indicates whether the address was geocoded
 	GeoCoded bool `json:"geo_coded"`
 	// Indicates whether a record may benefit from LACS processing.
 	//
@@ -4945,7 +4945,7 @@ type UsaVerifyMatch struct {
 	Match UsaVerifyMatchMatch `json:"match"`
 	// The number of addresses we matched to the input. We return the closest match by default.
 	Count int `json:"count"`
-	// A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. A partial address (e.g. 123 Main St) will have a fit of 1 even though it is missing city and zip code. Its confidence score will be less than 1 however because it is missing some crucial elements.
+	// A score represented as a number between 1 and 0. Fit compares the address elements present in your query against the matching address elements. It does not incorporate elements you have not presented in the score. Fit and confidence are usually equal. Base decisions on confidence.
 	Fit float64 `json:"fit"`
 	// A confidence score represented as a number between 1 and 0. 1 indicates a full match. 0 indicates no complete matching elements.
 	Confidence float64 `json:"confidence"`

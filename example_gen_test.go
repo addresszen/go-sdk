@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 	"time"
 
 	addresszen "go.addresszen.com/sdk"
@@ -22,7 +23,8 @@ func ExampleClient_KeyAvailability() {
 }
 
 func ExampleClient_KeyDetails() {
-	client := addresszen.NewClient("ak_test", addresszen.WithManagementKey("uk_test"))
+	client := addresszen.NewClient("ak_test",
+		addresszen.WithManagementKey(os.Getenv("AZN_MANAGEMENT_KEY")))
 	res, err := client.KeyDetails(context.Background(), "ak_test")
 	if err != nil {
 		log.Fatal(err)
@@ -31,7 +33,8 @@ func ExampleClient_KeyDetails() {
 }
 
 func ExampleClient_UpdateKeyDetails() {
-	client := addresszen.NewClient("ak_test", addresszen.WithManagementKey("uk_test"))
+	client := addresszen.NewClient("ak_test",
+		addresszen.WithManagementKey(os.Getenv("AZN_MANAGEMENT_KEY")))
 	res, err := client.UpdateKeyDetails(context.Background(), "ak_test", addresszen.UpdateKeyDetailsBody{
 		Name:        new("Checkout"),
 		AllowedURLs: new([]string{"https://www.example.com"}),
@@ -43,7 +46,8 @@ func ExampleClient_UpdateKeyDetails() {
 }
 
 func ExampleClient_KeyUsage() {
-	client := addresszen.NewClient("ak_test", addresszen.WithManagementKey("uk_test"))
+	client := addresszen.NewClient("ak_test",
+		addresszen.WithManagementKey(os.Getenv("AZN_MANAGEMENT_KEY")))
 	now := time.Now()
 	res, err := client.KeyUsage(context.Background(), "ak_test", &addresszen.KeyUsageParams{
 		Start: now.AddDate(0, 0, -7),
@@ -59,7 +63,8 @@ func ExampleClient_KeyUsage() {
 }
 
 func ExampleClient_KeyLogs() {
-	client := addresszen.NewClient("ak_test", addresszen.WithManagementKey("uk_test"))
+	client := addresszen.NewClient("ak_test",
+		addresszen.WithManagementKey(os.Getenv("AZN_MANAGEMENT_KEY")))
 	now := time.Now()
 	logs, err := client.KeyLogs(context.Background(), "ak_test", &addresszen.KeyLogsParams{
 		Start: now.AddDate(0, 0, -7),
@@ -138,7 +143,8 @@ func ExampleClient_ResolvePlace() {
 }
 
 func ExampleClient_ListLicensees() {
-	client := addresszen.NewClient("ak_test", addresszen.WithManagementKey("uk_test"))
+	client := addresszen.NewClient("ak_test",
+		addresszen.WithManagementKey(os.Getenv("AZN_MANAGEMENT_KEY")))
 	res, err := client.ListLicensees(context.Background(), "ak_test", &addresszen.ListLicenseesParams{Limit: 10})
 	if err != nil {
 		log.Fatal(err)
@@ -150,7 +156,8 @@ func ExampleClient_ListLicensees() {
 }
 
 func ExampleClient_CreateLicensee() {
-	client := addresszen.NewClient("ak_test", addresszen.WithManagementKey("uk_test"))
+	client := addresszen.NewClient("ak_test",
+		addresszen.WithManagementKey(os.Getenv("AZN_MANAGEMENT_KEY")))
 	res, err := client.CreateLicensee(context.Background(), "ak_test", addresszen.CreateLicenseeBody{
 		Name:      new("Acme Inc"),
 		Address:   new("1010 Cauthen Ln, Alamogordo, NM"),
@@ -164,8 +171,9 @@ func ExampleClient_CreateLicensee() {
 }
 
 func ExampleClient_RetrieveLicensee() {
-	client := addresszen.NewClient("ak_test", addresszen.WithManagementKey("uk_test"))
-	res, err := client.RetrieveLicensee(context.Background(), "ak_test", "sl_hk71kco54zGSGvF9eXXrvvnMOLLNh")
+	client := addresszen.NewClient("ak_test",
+		addresszen.WithManagementKey(os.Getenv("AZN_MANAGEMENT_KEY")))
+	res, err := client.RetrieveLicensee(context.Background(), "ak_test", "YOUR_LICENSEE_KEY")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -173,8 +181,9 @@ func ExampleClient_RetrieveLicensee() {
 }
 
 func ExampleClient_DeleteLicensee() {
-	client := addresszen.NewClient("ak_test", addresszen.WithManagementKey("uk_test"))
-	res, err := client.DeleteLicensee(context.Background(), "ak_test", "sl_hk71kco54zGSGvF9eXXrvvnMOLLNh")
+	client := addresszen.NewClient("ak_test",
+		addresszen.WithManagementKey(os.Getenv("AZN_MANAGEMENT_KEY")))
+	res, err := client.DeleteLicensee(context.Background(), "ak_test", "YOUR_LICENSEE_KEY")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -182,8 +191,9 @@ func ExampleClient_DeleteLicensee() {
 }
 
 func ExampleClient_UpdateLicensee() {
-	client := addresszen.NewClient("ak_test", addresszen.WithManagementKey("uk_test"))
-	res, err := client.UpdateLicensee(context.Background(), "ak_test", "sl_hk71kco54zGSGvF9eXXrvvnMOLLNh", addresszen.UpdateLicenseeBody{
+	client := addresszen.NewClient("ak_test",
+		addresszen.WithManagementKey(os.Getenv("AZN_MANAGEMENT_KEY")))
+	res, err := client.UpdateLicensee(context.Background(), "ak_test", "YOUR_LICENSEE_KEY", addresszen.UpdateLicenseeBody{
 		Name: new("Acme Inc"),
 	})
 	if err != nil {
@@ -193,8 +203,9 @@ func ExampleClient_UpdateLicensee() {
 }
 
 func ExampleClient_RegenerateLicenseeKey() {
-	client := addresszen.NewClient("ak_test", addresszen.WithManagementKey("uk_test"))
-	res, err := client.RegenerateLicenseeKey(context.Background(), "ak_test", "sl_hk71kco54zGSGvF9eXXrvvnMOLLNh")
+	client := addresszen.NewClient("ak_test",
+		addresszen.WithManagementKey(os.Getenv("AZN_MANAGEMENT_KEY")))
+	res, err := client.RegenerateLicenseeKey(context.Background(), "ak_test", "YOUR_LICENSEE_KEY")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -202,7 +213,8 @@ func ExampleClient_RegenerateLicenseeKey() {
 }
 
 func ExampleClient_ListConfigs() {
-	client := addresszen.NewClient("ak_test", addresszen.WithManagementKey("uk_test"))
+	client := addresszen.NewClient("ak_test",
+		addresszen.WithManagementKey(os.Getenv("AZN_MANAGEMENT_KEY")))
 	res, err := client.ListConfigs(context.Background(), "ak_test")
 	if err != nil {
 		log.Fatal(err)
@@ -213,7 +225,8 @@ func ExampleClient_ListConfigs() {
 }
 
 func ExampleClient_CreateConfig() {
-	client := addresszen.NewClient("ak_test", addresszen.WithManagementKey("uk_test"))
+	client := addresszen.NewClient("ak_test",
+		addresszen.WithManagementKey(os.Getenv("AZN_MANAGEMENT_KEY")))
 	res, err := client.CreateConfig(context.Background(), "ak_test", addresszen.CreateConfigBody{
 		Name:    "woocommerce",
 		Payload: `{"removeOrganisation":false}`,
@@ -234,7 +247,8 @@ func ExampleClient_RetrieveConfig() {
 }
 
 func ExampleClient_DeleteConfig() {
-	client := addresszen.NewClient("ak_test", addresszen.WithManagementKey("uk_test"))
+	client := addresszen.NewClient("ak_test",
+		addresszen.WithManagementKey(os.Getenv("AZN_MANAGEMENT_KEY")))
 	res, err := client.DeleteConfig(context.Background(), "ak_test", "woocommerce")
 	if err != nil {
 		log.Fatal(err)
@@ -243,7 +257,8 @@ func ExampleClient_DeleteConfig() {
 }
 
 func ExampleClient_UpdateConfig() {
-	client := addresszen.NewClient("ak_test", addresszen.WithManagementKey("uk_test"))
+	client := addresszen.NewClient("ak_test",
+		addresszen.WithManagementKey(os.Getenv("AZN_MANAGEMENT_KEY")))
 	res, err := client.UpdateConfig(context.Background(), "ak_test", "woocommerce", addresszen.UpdateConfigBody{
 		Payload: new(`{"removeOrganisation":true}`),
 	})

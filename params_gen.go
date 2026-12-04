@@ -111,7 +111,7 @@ type AddressVerifyParams struct {
 	//
 	// Removes firm names from the address lines (line_1, line_2, ...). Outside the USA this covers organization and department names. Remaining lines move up. Useful when delivering to people rather than businesses.
 	//
-	// Set remove_firm=true to enable.
+	// Set to true to enable.
 	//
 	// Firm fields and the native record are unchanged. If removing the firm would leave no address lines, it is kept and the lines are returned unchanged. Building names are not removed.
 	//
@@ -136,16 +136,16 @@ func (p *AddressVerifyParams) values(q url.Values) url.Values {
 type AddressVerifyBody struct {
 	// Address input to verify.
 	//
-	// If submitting a freeform address verification query, enter the full address. E.g. query=123 Main St, Springfield, CO, 81073
+	// For a freeform query, enter the full address, e.g. 1010 Cauthen Ln, Alamogordo, NM 88310.
 	//
 	// Otherwise, query can be accompanied with the following address components:
 	//
 	//   - zip_code
 	//   - city and state
 	//
-	// If you supply zip_code, or city and state, omit that information from query and use it for the first address line only. E.g. query=123 Main St
+	// If you supply zip_code, or city and state, omit that information from query and use it for the first address line only, e.g. 1010 Cauthen Ln.
 	Query string `json:"query"`
-	// Specify the ZIP code of an address. The following formats are accepted: 81073-1119, 810731119, 81073.
+	// Specify the ZIP code of an address. The following formats are accepted: 88310-5631, 883105631, 88310.
 	ZipCode *string `json:"zip_code,omitempty"`
 	// City of an address.
 	City *string `json:"city,omitempty"`
@@ -174,7 +174,7 @@ type FindAddressParams struct {
 	//
 	// Specifies the maximum number of records to retrieve.
 	//
-	// By default the limit is 10. Requesting a larger result set adds latency.
+	// By default the limit is 10. Requesting a larger result set adds latency. A value above 100 is reduced to 100 without an error.
 	Limit int
 	// Bias by Geolocation
 	//
@@ -186,7 +186,7 @@ type FindAddressParams struct {
 	//
 	// Biases search based on approximate geolocation of IP address.
 	//
-	// Set bias_ip=true to enable.
+	// Set to true to enable.
 	//
 	// Known values: "true".
 	BiasIP string
@@ -200,7 +200,7 @@ type FindAddressParams struct {
 	Box string
 	// Filter by postal code
 	//
-	// Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (941021234); filter on postal_code_3 for a five digit ZIP. For UK addresses use postcode.
+	// Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (941021234); filter on postal_code_3 for a five digit ZIP.
 	PostalCode string
 	// Filter by postal code prefix
 	//
@@ -212,7 +212,7 @@ type FindAddressParams struct {
 	PostalCode3 string
 	// Filter by city
 	//
-	// Restrict results to addresses in the named city, town or locality. Case, spaces and accents are ignored, so San Francisco and sanfrancisco match the same addresses. For UK addresses use post_town.
+	// Restrict results to addresses in the named city, town or locality. Case, spaces and accents are ignored, so San Francisco and sanfrancisco match the same addresses.
 	City string
 	// Filter by state
 	//
@@ -236,7 +236,7 @@ type FindAddressParams struct {
 	BiasPostalCode3 string
 	// Bias by city
 	//
-	// Boost addresses in the named city, town or locality. Case, spaces and accents are ignored. For UK addresses use bias_posttown.
+	// Boost addresses in the named city, town or locality. Case, spaces and accents are ignored.
 	BiasCity string
 	// Bias by state
 	//
@@ -313,7 +313,7 @@ type RetrieveAddressParams struct {
 	//
 	// Removes firm names from the address lines (line_1, line_2, ...). Outside the USA this covers organization and department names. Remaining lines move up. Useful when delivering to people rather than businesses.
 	//
-	// Set remove_firm=true to enable.
+	// Set to true to enable.
 	//
 	// Firm fields and the native record are unchanged. If removing the firm would leave no address lines, it is kept and the lines are returned unchanged. Building names are not removed.
 	//
@@ -335,7 +335,7 @@ func (p *RetrieveAddressParams) values(q url.Values) url.Values {
 // FindPlaceParams holds the optional query parameters of [Client.FindPlace].
 // A field left at its zero value is not sent.
 type FindPlaceParams struct {
-	// Specifies the place to query. Can be shortened to q=
+	// Specifies the place to query. q is accepted as an alias.
 	Query string
 	// Filter by Country
 	//
@@ -343,9 +343,9 @@ type FindPlaceParams struct {
 	//
 	// Filter by multiple countries with a comma separated list. E.g. GBR,IRL
 	CountryISO string
-	// Bias by Country
-	// Bias by country ISO code. Uses 3 letter country code (ISO 3166-1) standard.
-	// Bias by multiple countries with a comma separated list. E.g. GBR,IRL
+	// Bias by country ISO code
+	// Boost addresses in the given country, as a 3 letter ISO 3166-1 code.
+	// Bias by multiple countries with a comma-separated list, e.g. GBR,IRL.
 	BiasCountryISO string
 	// Bias by Geolocation
 	//
@@ -357,7 +357,7 @@ type FindPlaceParams struct {
 	//
 	// Biases search based on approximate geolocation of IP address.
 	//
-	// Set bias_ip=true to enable.
+	// Set to true to enable.
 	//
 	// Known values: "true".
 	BiasIP string
@@ -405,9 +405,9 @@ type ListLicenseesParams struct {
 	//
 	// Specifies the maximum number of records to retrieve.
 	//
-	// By default the limit is 10. Requesting a larger result set adds latency.
+	// By default the limit is 10. Requesting a larger result set adds latency. A value above 100 is reduced to 100 without an error.
 	Limit int
-	// Filter results by licensee name. Can be shortened to q=
+	// Filter results by licensee name. q is accepted as an alias.
 	Query string
 }
 

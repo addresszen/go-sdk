@@ -259,7 +259,7 @@ func (c *Client) ResolvePlace(ctx context.Context, place string, params *Resolve
 	})
 }
 
-// ListLicensees returns a key's licensees, oldest first, up to 100 per request. The list omits canceled licensees. The key must be enabled for sub-licensing.
+// ListLicensees returns a key's licensees, oldest first, up to 100 per request. The list omits canceled licensees. The key must be enabled for sublicensing.
 //
 // Calls GET /keys/{key}/licensees.
 //
@@ -275,7 +275,7 @@ func (c *Client) ListLicensees(ctx context.Context, key string, params *ListLice
 	})
 }
 
-// CreateLicensee creates a licensee on a key and returns it with its generated sl_ key. The key must be enabled for sub-licensing.
+// CreateLicensee creates a licensee on a key and returns it with its generated sl_ key. The key must be enabled for sublicensing.
 //
 // Calls POST /keys/{key}/licensees.
 //
@@ -433,6 +433,8 @@ func (c *Client) UpdateConfig(ctx context.Context, key string, config string, bo
 //
 // A validated address decrements your lookup balance. An address the API cannot check returns unknown and costs no lookup. An address whose domain does not resolve, or publishes no MX records, returns not_deliverable and also costs no lookup. Only those two domain failures populate suggestions. Every other response returns an empty list.
 //
+// Use test@iddqd.org to test your integration. It always returns the same deliverable response, costs no lookup and needs no email validation licence. The query is matched ignoring case and surrounding whitespace.
+//
 // Calls GET /emails.
 //
 // See https://docs.addresszen.com/docs/sdks/go/endpoints/email-validation
@@ -449,7 +451,16 @@ func (c *Client) EmailValidation(ctx context.Context, query string, params *Emai
 //
 // Requires an API Key licensed for phone validation.
 //
-// Every query decrements your lookup balance, including a number that fails to parse and a number reported as invalid.
+// Every query other than the test numbers below decrements your lookup balance, including a number that fails to parse and a number reported as invalid.
+//
+// Use a test number to test your integration. Each always returns the same response, costs no lookup and needs no phone validation licence.
+//
+// | Test number | Response |
+// | --- | --- |
+// | +447700900000 | A valid UK mobile number |
+// | +12025550100 | A valid US mobile number |
+//
+// Any format of a test number is accepted, such as 447700900000, 00447700900000 or +1 (202) 555-0100. In a URL, encode the + as %2B.
 //
 // Calls GET /phone_numbers.
 //
