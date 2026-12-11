@@ -114,9 +114,7 @@ type AddressVerifyParams struct {
 	// Set to true to enable.
 	//
 	// Firm fields and the native record are unchanged. If removing the firm would leave no address lines, it is kept and the lines are returned unchanged. Building names are not removed.
-	//
-	// Known values: "true".
-	RemoveFirm string
+	RemoveFirm bool
 	// Identify the country of the address to verify. Defaults to United States (USA)
 	Context string
 }
@@ -126,7 +124,7 @@ func (p *AddressVerifyParams) values(q url.Values) url.Values {
 		return q
 	}
 	addString(q, "tags", p.Tags)
-	addString(q, "remove_firm", p.RemoveFirm)
+	addBool(q, "remove_firm", p.RemoveFirm)
 	addString(q, "context", p.Context)
 	return q
 }
@@ -187,9 +185,7 @@ type FindAddressParams struct {
 	// Biases search based on approximate geolocation of IP address.
 	//
 	// Set to true to enable.
-	//
-	// Known values: "true".
-	BiasIP string
+	BiasIP bool
 	// Filter by Bounding Box
 	//
 	// Restrict search to a geospatial box determined by the "top-left" and "bottom-right" geolocations.
@@ -249,15 +245,11 @@ type FindAddressParams struct {
 	// Filter by PO Box
 	//
 	// true restricts results to PO Box addresses; false excludes them. For US addresses this is derived from the USPS record type (P).
-	//
-	// Known values: "true", "false".
-	IsPobox string
+	IsPobox *bool
 	// Filter by business address
 	//
 	// true restricts results to business addresses; false excludes them. For US addresses this is derived from the USPS record type (F, a firm record).
-	//
-	// Known values: "true", "false".
-	IsBusiness string
+	IsBusiness *bool
 }
 
 func (p *FindAddressParams) values(q url.Values) url.Values {
@@ -269,7 +261,7 @@ func (p *FindAddressParams) values(q url.Values) url.Values {
 	addString(q, "context", p.Context)
 	addInt(q, "limit", int64(p.Limit))
 	addString(q, "bias_lonlat", p.BiasLonlat)
-	addString(q, "bias_ip", p.BiasIP)
+	addBool(q, "bias_ip", p.BiasIP)
 	addString(q, "box", p.Box)
 	addString(q, "postal_code", p.PostalCode)
 	addString(q, "postal_code_2", p.PostalCode2)
@@ -283,8 +275,8 @@ func (p *FindAddressParams) values(q url.Values) url.Values {
 	addString(q, "bias_city", p.BiasCity)
 	addString(q, "bias_state", p.BiasState)
 	addString(q, "bias_state_code", p.BiasStateCode)
-	addString(q, "is_pobox", p.IsPobox)
-	addString(q, "is_business", p.IsBusiness)
+	addOptionalBool(q, "is_pobox", p.IsPobox)
+	addOptionalBool(q, "is_business", p.IsBusiness)
 	return q
 }
 
@@ -316,9 +308,7 @@ type RetrieveAddressParams struct {
 	// Set to true to enable.
 	//
 	// Firm fields and the native record are unchanged. If removing the firm would leave no address lines, it is kept and the lines are returned unchanged. Building names are not removed.
-	//
-	// Known values: "true".
-	RemoveFirm string
+	RemoveFirm bool
 }
 
 func (p *RetrieveAddressParams) values(q url.Values) url.Values {
@@ -328,7 +318,7 @@ func (p *RetrieveAddressParams) values(q url.Values) url.Values {
 	addString(q, "licensee", p.Licensee)
 	addString(q, "filter", p.Filter)
 	addString(q, "tags", p.Tags)
-	addString(q, "remove_firm", p.RemoveFirm)
+	addBool(q, "remove_firm", p.RemoveFirm)
 	return q
 }
 
@@ -358,9 +348,7 @@ type FindPlaceParams struct {
 	// Biases search based on approximate geolocation of IP address.
 	//
 	// Set to true to enable.
-	//
-	// Known values: "true".
-	BiasIP string
+	BiasIP bool
 }
 
 func (p *FindPlaceParams) values(q url.Values) url.Values {
@@ -371,7 +359,7 @@ func (p *FindPlaceParams) values(q url.Values) url.Values {
 	addString(q, "country_iso", p.CountryISO)
 	addString(q, "bias_country_iso", p.BiasCountryISO)
 	addString(q, "bias_lonlat", p.BiasLonlat)
-	addString(q, "bias_ip", p.BiasIP)
+	addBool(q, "bias_ip", p.BiasIP)
 	return q
 }
 
@@ -502,9 +490,7 @@ type PhoneNumberValidationParams struct {
 	// When set to true, the API retrieves and populates the current network of the phone number.
 	//
 	// This operation can be slow, depending on the network and local conditions.
-	//
-	// Known values: "true".
-	CurrentCarrier string
+	CurrentCarrier bool
 	// Tags
 	//
 	// A comma separated list of tags to query over.
@@ -519,7 +505,7 @@ func (p *PhoneNumberValidationParams) values(q url.Values) url.Values {
 	if p == nil {
 		return q
 	}
-	addString(q, "current_carrier", p.CurrentCarrier)
+	addBool(q, "current_carrier", p.CurrentCarrier)
 	addString(q, "tags", p.Tags)
 	return q
 }

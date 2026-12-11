@@ -153,6 +153,13 @@ func addBool(q url.Values, key string, v bool) {
 	}
 }
 
+// addOptionalBool sends "true" or "false"; nil sends nothing.
+func addOptionalBool(q url.Values, key string, v *bool) {
+	if v != nil {
+		q.Set(key, strconv.FormatBool(*v))
+	}
+}
+
 // addList sends a list as one comma-separated value.
 func addList(q url.Values, key string, v []string) {
 	if len(v) > 0 {
