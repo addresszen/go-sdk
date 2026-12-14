@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 (2026-12-11)
+
+### ⚠ BREAKING CHANGES
+
+* UpdateKeyDetailsBody's DailyLimit, MonthlyLimit, IndividualLimit, Notifications and Datasets, and the licensee bodies' Daily, are now structs rather than maps. Set a limit with Value(1000), remove it with Null[int](), or leave it unset to keep it.
+
+### Features
+
+* Type the nested settings of key and licensee updates
+
 ## 0.2.0 (2026-12-11)
 
 ### ⚠ BREAKING CHANGES

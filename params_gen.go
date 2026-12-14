@@ -8,13 +8,13 @@ import (
 )
 
 // UpdateKeyDetailsBody is the request body of [Client.UpdateKeyDetails]. Optional fields
-// are pointers (set them with new(value)) or maps; nil sends nothing.
+// are pointers (set them with new(value)) or [Nullable]; unset sends nothing.
 type UpdateKeyDetailsBody struct {
 	// A name for the key
-	Name            *string        `json:"name,omitempty"`
-	DailyLimit      map[string]any `json:"daily_limit,omitempty"`
-	MonthlyLimit    map[string]any `json:"monthly_limit,omitempty"`
-	IndividualLimit map[string]any `json:"individual_limit,omitempty"`
+	Name            *string                          `json:"name,omitempty"`
+	DailyLimit      *UpdateKeyDetailsDailyLimit      `json:"daily_limit,omitempty"`
+	MonthlyLimit    *UpdateKeyDetailsMonthlyLimit    `json:"monthly_limit,omitempty"`
+	IndividualLimit *UpdateKeyDetailsIndividualLimit `json:"individual_limit,omitempty"`
 	// A list of allowed URLs. An empty list disables the check. Up to 10 allowed.
 	//
 	// A request is allowed when its Origin or Referer header matches an entry. Use one of these formats:
@@ -25,12 +25,118 @@ type UpdateKeyDetailsBody struct {
 	// See Allowed URLs (https://docs.addresszen.com/docs/guides/allowed-urls).
 	AllowedURLs *[]string `json:"allowed_urls,omitempty"`
 	// Number of days to preserve personal data stored in your key usage history. Set to 0 to prevent personal data storage
-	RedactDays    *int           `json:"redact_days,omitempty"`
-	Notifications map[string]any `json:"notifications,omitempty"`
+	RedactDays    *int                           `json:"redact_days,omitempty"`
+	Notifications *UpdateKeyDetailsNotifications `json:"notifications,omitempty"`
 	// Accept IP addresses forwarded in the AZ-Source-IP header
 	IPForwarding *bool `json:"ip_forwarding,omitempty"`
 	// Datasets you can switch on or off for this key. Datasets set by your plan (paf, mr, nyb, ecad, ecaf) cannot be changed here: sending one with a different value returns a 400.
-	Datasets map[string]any `json:"datasets,omitempty"`
+	Datasets *UpdateKeyDetailsDatasets `json:"datasets,omitempty"`
+}
+
+// UpdateKeyDetailsDailyLimit is the daily_limit object of [UpdateKeyDetailsBody]. An unset field sends nothing.
+type UpdateKeyDetailsDailyLimit struct {
+	// number or null. The daily lookup limit currently set on your key.
+	// null means the limit is currently disabled.
+	Limit Nullable[int] `json:"limit,omitzero"`
+}
+
+// UpdateKeyDetailsMonthlyLimit is the monthly_limit object of [UpdateKeyDetailsBody]. An unset field sends nothing.
+type UpdateKeyDetailsMonthlyLimit struct {
+	// number or null. The monthly lookup limit currently set on your key.
+	// null means the limit is currently disabled.
+	Limit Nullable[int] `json:"limit,omitzero"`
+}
+
+// UpdateKeyDetailsIndividualLimit is the individual_limit object of [UpdateKeyDetailsBody]. An unset field sends nothing.
+type UpdateKeyDetailsIndividualLimit struct {
+	// number or null. Limit set on the number of lookups that can be
+	// performed from a single IP address. null means the limit is currently
+	// disabled.
+	Limit Nullable[int] `json:"limit,omitzero"`
+}
+
+// UpdateKeyDetailsNotifications is the notifications object of [UpdateKeyDetailsBody]. An unset field sends nothing.
+type UpdateKeyDetailsNotifications struct {
+	// A list of email addresses designated by you to receive notifications about this key. Up to 5 allowed.
+	Emails *[]string `json:"emails,omitempty"`
+	// Indicates whether email notifications are enabled.
+	Enabled *bool `json:"enabled,omitempty"`
+	// Balance threshold that triggers a reminder email. null to disable.
+	BalanceThreshold Nullable[int] `json:"balance_threshold,omitzero"`
+	// Send notice when balance hits zero.
+	NoBalance *bool `json:"no_balance,omitempty"`
+	// Send notice when rate limit is reached.
+	LimitReached *bool `json:"limit_reached,omitempty"`
+}
+
+// UpdateKeyDetailsDatasets is the datasets object of [UpdateKeyDetailsBody]. An unset field sends nothing.
+type UpdateKeyDetailsDatasets struct {
+	// UK Property Alias dataset
+	Pafa *bool `json:"pafa,omitempty"`
+	// UK Welsh Language Dataset
+	Pafw *bool `json:"pafw,omitempty"`
+	// US Address Dataset
+	Usps *bool `json:"usps,omitempty"`
+	// Asia Pacific Address File
+	Hereap *bool `json:"hereap,omitempty"`
+	// Hong Kong Address File
+	Herehk *bool `json:"herehk,omitempty"`
+	// India Address File
+	Herei *bool `json:"herei,omitempty"`
+	// Macau Address File
+	Herem *bool `json:"herem,omitempty"`
+	// Middle East and Africa Address File
+	Heremea *bool `json:"heremea,omitempty"`
+	// Middle East and Africa Extended File
+	Heremeas *bool `json:"heremeas,omitempty"`
+	// North America Address File
+	Herena *bool `json:"herena,omitempty"`
+	// Oceania Address File
+	Hereo *bool `json:"hereo,omitempty"`
+	// South America Address File
+	Heresa *bool `json:"heresa,omitempty"`
+	// Taiwan Address File
+	Heret *bool `json:"heret,omitempty"`
+	// Eastern Europe Address File
+	Hereee *bool `json:"hereee,omitempty"`
+	// Western Europe Address File
+	Herewe *bool `json:"herewe,omitempty"`
+	// Phone validation is enabled
+	Phone *bool `json:"phone,omitempty"`
+	// Email validation is enabled
+	Email *bool `json:"email,omitempty"`
+	// Australia: Geoscape Geocoded National Address File
+	Gnaf *bool `json:"gnaf,omitempty"`
+	// Netherlands: Kadaster BAG 2.0 Address File
+	Kadaster *bool `json:"kadaster,omitempty"`
+	// Norway: Kartverket Address File
+	Kartverket *bool `json:"kartverket,omitempty"`
+	// Denmark: SDFI Address File
+	Sdfi *bool `json:"sdfi,omitempty"`
+	// Canada: Statistics Canada National Address Register
+	Cannar *bool `json:"cannar,omitempty"`
+	// Belgium: FOD BOSA Address File
+	Fodbosa *bool `json:"fodbosa,omitempty"`
+	// South Korea: MOIS Address File
+	Mois *bool `json:"mois,omitempty"`
+	// Japan: UPU Address File
+	Upujp *bool `json:"upujp,omitempty"`
+	// Austria: BEV Address File
+	Bev *bool `json:"bev,omitempty"`
+	// France: BAN (Base Adresse Nationale)
+	Ban *bool `json:"ban,omitempty"`
+	// Switzerland and Liechtenstein: Swisstopo Address File
+	Swt *bool `json:"swt,omitempty"`
+	// UK AddressBase dataset
+	Ab *bool `json:"ab,omitempty"`
+	// UK AddressBase Premium dataset
+	Abp *bool `json:"abp,omitempty"`
+	// Northern Ireland Pointer Dataset
+	Nip *bool `json:"nip,omitempty"`
+	// UK GBR Cleanse
+	Gbrcleanse *bool `json:"gbrcleanse,omitempty"`
+	// US CASS Cleanse
+	Uspscleanse *bool `json:"uspscleanse,omitempty"`
 }
 
 // KeyUsageParams holds the optional query parameters of [Client.KeyUsage].
@@ -130,7 +236,7 @@ func (p *AddressVerifyParams) values(q url.Values) url.Values {
 }
 
 // AddressVerifyBody is the request body of [Client.AddressVerify]. Optional fields
-// are pointers (set them with new(value)) or maps; nil sends nothing.
+// are pointers (set them with new(value)) or [Nullable]; unset sends nothing.
 type AddressVerifyBody struct {
 	// Address input to verify.
 	//
@@ -410,7 +516,7 @@ func (p *ListLicenseesParams) values(q url.Values) url.Values {
 }
 
 // CreateLicenseeBody is the request body of [Client.CreateLicensee]. Optional fields
-// are pointers (set them with new(value)) or maps; nil sends nothing.
+// are pointers (set them with new(value)) or [Nullable]; unset sends nothing.
 type CreateLicenseeBody struct {
 	// Licensee individual or organisation name
 	Name *string `json:"name,omitempty"`
@@ -424,12 +530,18 @@ type CreateLicenseeBody struct {
 	//
 	//   - https://www.example.com allows one site. Scheme and host must match
 	//   - *.example.com allows the domain and all its subdomains
-	Whitelist *[]string      `json:"whitelist,omitempty"`
-	Daily     map[string]any `json:"daily,omitempty"`
+	Whitelist *[]string            `json:"whitelist,omitempty"`
+	Daily     *CreateLicenseeDaily `json:"daily,omitempty"`
+}
+
+// CreateLicenseeDaily is the daily object of [CreateLicenseeBody]. An unset field sends nothing.
+type CreateLicenseeDaily struct {
+	// The maximum number of lookups this licensee can perform in a day. null indicates the limit is not active
+	Limit Nullable[int] `json:"limit,omitzero"`
 }
 
 // UpdateLicenseeBody is the request body of [Client.UpdateLicensee]. Optional fields
-// are pointers (set them with new(value)) or maps; nil sends nothing.
+// are pointers (set them with new(value)) or [Nullable]; unset sends nothing.
 type UpdateLicenseeBody struct {
 	// Licensee individual or organisation name
 	Name *string `json:"name,omitempty"`
@@ -443,12 +555,18 @@ type UpdateLicenseeBody struct {
 	//
 	//   - https://www.example.com allows one site. Scheme and host must match
 	//   - *.example.com allows the domain and all its subdomains
-	Whitelist *[]string      `json:"whitelist,omitempty"`
-	Daily     map[string]any `json:"daily,omitempty"`
+	Whitelist *[]string            `json:"whitelist,omitempty"`
+	Daily     *UpdateLicenseeDaily `json:"daily,omitempty"`
+}
+
+// UpdateLicenseeDaily is the daily object of [UpdateLicenseeBody]. An unset field sends nothing.
+type UpdateLicenseeDaily struct {
+	// The maximum number of lookups this licensee can perform in a day. null indicates the limit is not active
+	Limit Nullable[int] `json:"limit,omitzero"`
 }
 
 // CreateConfigBody is the request body of [Client.CreateConfig]. Optional fields
-// are pointers (set them with new(value)) or maps; nil sends nothing.
+// are pointers (set them with new(value)) or [Nullable]; unset sends nothing.
 type CreateConfigBody struct {
 	// A unique name to identify the configuration payload
 	Name string `json:"name"`
@@ -457,7 +575,7 @@ type CreateConfigBody struct {
 }
 
 // UpdateConfigBody is the request body of [Client.UpdateConfig]. Optional fields
-// are pointers (set them with new(value)) or maps; nil sends nothing.
+// are pointers (set them with new(value)) or [Nullable]; unset sends nothing.
 type UpdateConfigBody struct {
 	// A serialized payload of up to 65536 characters
 	Payload *string `json:"payload,omitempty"`
