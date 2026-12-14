@@ -30,7 +30,7 @@ func (u EmailResponseResult) AsUnknownEmail() *UnknownEmail {
 	return v
 }
 
-// NativeRecord is one of [PafAddress], [MrAddress], [NybAddress], [PafaAddress], [PafwAddress], [AbAddress], [AbpAddress], [UspsAddress], [EcadAddress], [EcafAddress], [HereAddress], [GnafAddress], [KadasterAddress], [KartverketAddress], [SdfiAddress], [CannarAddress], [FodbosaAddress], [MoisAddress], [UpujpAddress], [BevAddress], [BanAddress], [SwtAddress].
+// NativeRecord is one of [PafAddress], [MrAddress], [NybAddress], [PafaAddress], [PafwAddress], [AbAddress], [AbpAddress], [UspsAddress], [EcadAddress], [EcafAddress], [HereAddress], [GnafAddress], [KadasterAddress], [KartverketAddress], [SdfiAddress], [CannarAddress], [FodbosaAddress], [MoisAddress], [UpujpAddress], [BevAddress], [BanAddress], [SwtAddress], [SerpAddress].
 //
 // The raw dataset record backing an address, exactly as the dataset supplies it. One schema per dataset; dataset on the record says which.
 //
@@ -60,6 +60,7 @@ var nativeRecordRules = []unionRule{
 	{match: map[string][]any{"dataset": {"bev"}}, required: []string{"id", "dataset", "country", "country_iso", "country_iso_2", "language", "address", "line_1", "line_2", "latitude", "longitude", "adrcd", "kgnr", "gkz", "okz", "plz", "skz", "zaehlsprengel", "hausnrtext", "hausnrzahl1", "hausnrbuchstabe1", "hausnrverbindung1", "hausnrzahl2", "hausnrbuchstabe2", "hausnrbereich", "hnr_adr_zusammen", "gnradresse", "hofname", "rw", "hw", "epsg", "quelladresse", "bestimmungsart", "subcd", "objektnummer", "objfunktkennziffer", "hauptadresse", "hausnrverbindung2", "hausnrzahl3", "hausnrbuchstabe3", "hausnrverbindung3", "hausnrzahl4", "hausnrbuchstabe4", "hausnrgebaeudebez", "hnr_geb_zusammen", "eigenschaft", "gemeindename", "ortsname", "strassenname", "strassennamenzusatz", "szusadrbest", "zustellort", "zustellort_id", "zaehlsprengelname"}, decode: variantOf[BevAddress]},
 	{match: map[string][]any{"dataset": {"ban"}}, required: []string{"id", "dataset", "country", "country_iso", "country_iso_2", "language", "address", "line_1", "line_2", "latitude", "longitude", "id_fantoir", "numero", "rep", "nom_voie", "code_postal", "code_insee", "nom_commune", "code_insee_ancienne_commune", "nom_ancienne_commune", "x", "y", "lon", "lat", "type_position", "alias", "nom_ld", "libelle_acheminement", "nom_afnor", "source_position", "source_nom_voie", "certification_commune", "cad_parcelles"}, decode: variantOf[BanAddress]},
 	{match: map[string][]any{"dataset": {"swt"}}, required: []string{"id", "dataset", "country", "country_iso", "country_iso_2", "language", "canton", "address", "line_1", "line_2", "latitude", "longitude", "adr_egaid", "str_esid", "bdg_egid", "adr_edid", "stn_label", "adr_number", "bdg_category", "bdg_name", "zip_label", "com_fosnr", "com_name", "com_canton", "adr_status", "adr_official", "adr_modified", "adr_easting", "adr_northing", "str_type", "str_status", "str_official", "str_modified", "str_easting", "str_northing", "ortschaftsname", "plz4", "zusatzziffer", "zip_id", "gemeindename", "bfs_nr", "kantonskürzel", "sprache", "validity"}, decode: variantOf[SwtAddress]},
+	{match: map[string][]any{"dataset": {"serp"}}, required: []string{"dataset", "country", "country_iso", "country_iso_2", "address_line", "last_line", "municipality", "province_code", "postal_code", "civic_number", "unit_number", "street_name", "street_type", "street_direction", "codes"}, decode: variantOf[SerpAddress]},
 }
 
 // UnmarshalJSON picks the variant. It never fails.
@@ -197,6 +198,12 @@ func (u NativeRecord) AsBanAddress() *BanAddress {
 // AsSwtAddress returns the value as a [SwtAddress], or nil when it is another variant.
 func (u NativeRecord) AsSwtAddress() *SwtAddress {
 	v, _ := u.variant.(*SwtAddress)
+	return v
+}
+
+// AsSerpAddress returns the value as a [SerpAddress], or nil when it is another variant.
+func (u NativeRecord) AsSerpAddress() *SerpAddress {
+	v, _ := u.variant.(*SerpAddress)
 	return v
 }
 

@@ -137,6 +137,8 @@ type UpdateKeyDetailsDatasets struct {
 	Gbrcleanse *bool `json:"gbrcleanse,omitempty"`
 	// US CASS Cleanse
 	Uspscleanse *bool `json:"uspscleanse,omitempty"`
+	// Canada: address validation against Canada Post data
+	Serp *bool `json:"serp,omitempty"`
 }
 
 // KeyUsageParams holds the optional query parameters of [Client.KeyUsage].
@@ -152,11 +154,7 @@ type KeyUsageParams struct {
 	End time.Time
 	// Tags
 	//
-	// A comma separated list of tags to query over.
-	//
-	// Useful if you want to specify the circumstances in which the request was made.
-	//
-	// If you specify multiple tags, the response comprises only requests that satisfy all of them. Searching "foo,bar" queries only requests tagged both "foo" and "bar".
+	// A comma-separated list of tags. Counts only lookups that were recorded with every tag listed, so checkout,mobile counts lookups tagged both checkout and mobile.
 	Tags string
 	// Licensee Key
 	//
@@ -207,11 +205,9 @@ func (p *KeyLogsParams) values(q url.Values) url.Values {
 type AddressVerifyParams struct {
 	// Tags
 	//
-	// A comma separated list of tags to query over.
+	// A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
 	//
-	// Useful if you want to specify the circumstances in which the request was made.
-	//
-	// If you specify multiple tags, the response comprises only requests that satisfy all of them. Searching "foo,bar" queries only requests tagged both "foo" and "bar".
+	// They appear in key logs, and key usage can be filtered by them.
 	Tags string
 	// Remove Firm
 	//
@@ -296,21 +292,21 @@ type FindAddressParams struct {
 	//
 	// Restrict search to a geospatial box determined by the "top-left" and "bottom-right" geolocations.
 	//
-	// Supply 4 comma separated values ordered top_left_lon,top_left_lat,bottom_right_lon,bottom_right_lat. The top-left longitude must be less than the bottom-right longitude, and the top-left latitude greater than the bottom-right latitude. A box which fails either check is ignored.
+	// Supply 4 comma-separated values ordered top_left_lon,top_left_lat,bottom_right_lon,bottom_right_lat. The top-left longitude must be less than the bottom-right longitude, and the top-left latitude greater than the bottom-right latitude. A box which fails either check is ignored.
 	//
 	// Only one geospatial box can be provided.
 	Box string
 	// Filter by postal code
 	//
-	// Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine digit ZIP+4 (941021234); filter on postal_code_3 for a five digit ZIP.
+	// Restrict results to addresses with a matching full postal code. Case, spaces and hyphens are ignored. For US addresses the full postal code is the nine-digit ZIP+4 (941021234); filter on postal_code_3 for a five-digit ZIP.
 	PostalCode string
 	// Filter by postal code prefix
 	//
-	// Restrict results to addresses whose postal code starts with the given segment. For US addresses this is the three digit ZIP prefix (sectional center), e.g. 941 for San Francisco.
+	// Restrict results to addresses whose postal code starts with the given segment. For US addresses this is the three-digit ZIP prefix (sectional center), e.g. 941 for San Francisco.
 	PostalCode2 string
 	// Filter by short postal code
 	//
-	// Restrict results to addresses with a matching short postal code. For US addresses this is the five digit ZIP code.
+	// Restrict results to addresses with a matching short postal code. For US addresses this is the five-digit ZIP code.
 	PostalCode3 string
 	// Filter by city
 	//
@@ -322,19 +318,19 @@ type FindAddressParams struct {
 	State string
 	// Filter by state code
 	//
-	// Restrict results to addresses with a matching state or region code, e.g. the two letter USPS state abbreviation CA. Case is ignored.
+	// Restrict results to addresses with a matching state or region code, e.g. the two-letter USPS state abbreviation CA. Case is ignored.
 	StateCode string
 	// Bias by postal code
 	//
-	// Boost addresses with a matching full postal code (nine digit ZIP+4 for US addresses). Unmatched addresses still appear, ranked lower.
+	// Boost addresses with a matching full postal code (nine-digit ZIP+4 for US addresses). Unmatched addresses still appear, ranked lower.
 	BiasPostalCode string
 	// Bias by postal code prefix
 	//
-	// Boost addresses whose postal code starts with the given segment (three digit ZIP prefix for US addresses).
+	// Boost addresses whose postal code starts with the given segment (three-digit ZIP prefix for US addresses).
 	BiasPostalCode2 string
 	// Bias by short postal code
 	//
-	// Boost addresses with a matching short postal code (five digit ZIP for US addresses).
+	// Boost addresses with a matching short postal code (five-digit ZIP for US addresses).
 	BiasPostalCode3 string
 	// Bias by city
 	//
@@ -395,17 +391,15 @@ type RetrieveAddressParams struct {
 	Licensee string
 	// Restrict Result Fields
 	//
-	// Comma separated whitelist of address elements to return.
+	// Comma-separated list of the address elements to return.
 	//
-	// E.g. filter=line_1,line_2,line_3 returns only the line_1, line_2 and line_3 address elements in your response.
+	// For example, line_1,line_2,line_3 returns only the line_1, line_2 and line_3 address elements in your response.
 	Filter string
 	// Tags
 	//
-	// A comma separated list of tags to query over.
+	// A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
 	//
-	// Useful if you want to specify the circumstances in which the request was made.
-	//
-	// If you specify multiple tags, the response comprises only requests that satisfy all of them. Searching "foo,bar" queries only requests tagged both "foo" and "bar".
+	// They appear in key logs, and key usage can be filtered by them.
 	Tags string
 	// Remove Firm
 	//
@@ -435,12 +429,12 @@ type FindPlaceParams struct {
 	Query string
 	// Filter by Country
 	//
-	// Filter by country ISO code. Uses 3 letter country code (ISO 3166-1) standard.
+	// Filter by country ISO code. Uses 3-letter country code (ISO 3166-1) standard.
 	//
-	// Filter by multiple countries with a comma separated list. E.g. GBR,IRL
+	// Filter by multiple countries with a comma-separated list. E.g. GBR,IRL
 	CountryISO string
 	// Bias by country ISO code
-	// Boost addresses in the given country, as a 3 letter ISO 3166-1 code.
+	// Boost addresses in the given country, as a 3-letter ISO 3166-1 code.
 	// Bias by multiple countries with a comma-separated list, e.g. GBR,IRL.
 	BiasCountryISO string
 	// Bias by Geolocation
@@ -474,11 +468,9 @@ func (p *FindPlaceParams) values(q url.Values) url.Values {
 type ResolvePlaceParams struct {
 	// Tags
 	//
-	// A comma separated list of tags to query over.
+	// A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
 	//
-	// Useful if you want to specify the circumstances in which the request was made.
-	//
-	// If you specify multiple tags, the response comprises only requests that satisfy all of them. Searching "foo,bar" queries only requests tagged both "foo" and "bar".
+	// They appear in key logs, and key usage can be filtered by them.
 	Tags string
 }
 
@@ -518,7 +510,7 @@ func (p *ListLicenseesParams) values(q url.Values) url.Values {
 // CreateLicenseeBody is the request body of [Client.CreateLicensee]. Optional fields
 // are pointers (set them with new(value)) or [Nullable]; unset sends nothing.
 type CreateLicenseeBody struct {
-	// Licensee individual or organisation name
+	// Licensee individual or company name
 	Name *string `json:"name,omitempty"`
 	// Licensee's first, second and third line address as well as post town concatenated by commas
 	Address *string `json:"address,omitempty"`
@@ -543,8 +535,6 @@ type CreateLicenseeDaily struct {
 // UpdateLicenseeBody is the request body of [Client.UpdateLicensee]. Optional fields
 // are pointers (set them with new(value)) or [Nullable]; unset sends nothing.
 type UpdateLicenseeBody struct {
-	// Licensee individual or organisation name
-	Name *string `json:"name,omitempty"`
 	// Licensee's first, second and third line address as well as post town concatenated by commas
 	Address *string `json:"address,omitempty"`
 	// Licensee's postcode
@@ -586,11 +576,9 @@ type UpdateConfigBody struct {
 type EmailValidationParams struct {
 	// Tags
 	//
-	// A comma separated list of tags to query over.
+	// A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
 	//
-	// Useful if you want to specify the circumstances in which the request was made.
-	//
-	// If you specify multiple tags, the response comprises only requests that satisfy all of them. Searching "foo,bar" queries only requests tagged both "foo" and "bar".
+	// They appear in key logs, and key usage can be filtered by them.
 	Tags string
 }
 
@@ -611,11 +599,9 @@ type PhoneNumberValidationParams struct {
 	CurrentCarrier bool
 	// Tags
 	//
-	// A comma separated list of tags to query over.
+	// A comma-separated list of tags to record against the lookups this request charges, such as the page or form it came from.
 	//
-	// Useful if you want to specify the circumstances in which the request was made.
-	//
-	// If you specify multiple tags, the response comprises only requests that satisfy all of them. Searching "foo,bar" queries only requests tagged both "foo" and "bar".
+	// They appear in key logs, and key usage can be filtered by them.
 	Tags string
 }
 

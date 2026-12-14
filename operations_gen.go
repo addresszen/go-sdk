@@ -7,9 +7,9 @@ import (
 	"net/url"
 )
 
-// KeyAvailability returns public information on an API Key: whether it can be used right now (available), the search contexts the key is licensed for (contexts) and the context that best matches the caller's IP address (context).
+// KeyAvailability returns whether an API key can be used now, the search contexts it is licensed for and the context that best matches the caller's IP address. The response reports these as available, contexts and context.
 //
-// The endpoint accepts API Keys (beginning ak_) and sub-licensed keys (beginning sl_), and needs no Management Key.
+// The endpoint accepts API keys (beginning ak_) and sub-licensed keys (beginning sl_), and needs no Management Key.
 //
 // A key that exists but cannot be used, because it has no lookups left or has breached a limit, returns 200 with "available": false. An unknown or malformed key returns an error.
 //
@@ -125,13 +125,29 @@ func (c *Client) KeyLogs(ctx context.Context, key string, params *KeyLogsParams)
 //
 // A match returns the standardized address lines, city, state and ZIP+4, scored by fit and confidence. It also carries the CASS record behind the match: delivery point, DPV flags, carrier route, eLOT, county, congressional district, RDI, time zone and coordinates. CASS corrects what it can, so an address with the wrong city or state for its ZIP code still verifies, with the corrected values.
 //
-// An address that cannot be verified returns 200 with a count of 0, a null match and empty address fields. match_information says why, e.g. Address not found or House number not valid for this street. It is for people to read and its wording may change, so test match for null rather than parsing it.
+// An address that cannot be verified returns 200 with a count of 0, a null match and empty address fields. match_information says why, e.g. Address not found or House number not valid for this street. It is for people to read and its wording may change, so test match for null rather than parsing it. The one fixed value is Address could not be parsed, which marks a free no-match (see Cost).
 //
-// In the United States every verification the CASS engine answers draws on your balance, matched or not. A query that cannot be parsed into an address does not. Elsewhere only a match draws on your balance. A key without address verification enabled returns 401. A verification still running after 9.5 seconds aborts with 429.
+// # Cost
+//
+// In the United States every verification draws on your balance, matched or not. The exception is a freeform query the address parser fails on, which returns match_information Address could not be parsed and costs nothing. The parser accepts almost any text, so a nonsense query such as asdf qwerty still reaches CASS and is charged as a no-match.
+//
+// Elsewhere a null match costs nothing and any returned match draws on your balance, whatever its confidence.
+//
+// A verification still running after 9.5 seconds aborts with 429.
 //
 // # Countries
 //
-// Verify defaults to the United States, where it is CASS certified. Pass context with an ISO 3166-1 alpha-3 country code to verify an address elsewhere, e.g. context=GBR or context=FRA. The address datasets your key is licensed for decide which countries it can verify.
+// Verify defaults to the United States, where it is CASS certified. Pass context with an ISO 3166-1 alpha-3 country code to verify an address elsewhere, e.g. context=FRA.
+//
+// Verify covers the same countries as Find Address, listed with their codes and datasets on Supported Countries (https://docs.addresszen.com/docs/data/supported-countries). Your key decides which of them it can verify:
+//
+//   - United States: address verification enabled on the key.
+//   - Great Britain (GBR) and the Isle of Man (IMN): address verification enabled for them, plus their dataset.
+//   - Every other country: a license for the country's dataset. These are the countries Key Availability returns in contexts.
+//
+// A country your key cannot verify returns 401 with code 4015. A context that is not a supported country code returns 401 with code 4016.
+//
+// In Canada (context=CAN), verification is SERP certified under Canada Post's Software Evaluation and Recognition Program: a key with serp enabled verifies against Canada Post address data, and match.native carries the validation record. Without it, Canada verifies against the National Address Register (NAR).
 //
 // Outside the United States there is no CASS record, so match is the address in the same format Retrieve Address returns: USPS-style field names, empty strings where the country has no equivalent, and the raw dataset record in native. Check dataset to tell the two apart: it is present on every non-US match and absent from a CASS match.
 //
@@ -152,11 +168,9 @@ func (c *Client) AddressVerify(ctx context.Context, body AddressVerifyBody, para
 
 // FindAddress returns address suggestions for a partial address, ranked by relevance. Use it to autofill an address form as the user types.
 //
-// A suggestion is a display label and an id, not a full address. Retrieve the address with a second request to /autocomplete/addresses/{id}/usa. That second request is the one which decrements your lookup balance.
+// A suggestion is a display label and an id, not a full address. Pass the id of the suggestion the user picks to Retrieve Address for the full address.
 //
-// Autocomplete is not a free standalone resource. We rate limit, then suspend, keys that autocomplete without resolving suggestions.
-//
-// Our address autocomplete JavaScript libraries add this to a form without calling the API directly.
+// To add address autocomplete to a form without calling this API directly, use Address Lookup (https://docs.addresszen.com/docs/address-lookup).
 //
 // # Coverage
 //
@@ -164,13 +178,17 @@ func (c *Client) AddressVerify(ctx context.Context, body AddressVerifyBody, para
 //
 // # Filters
 //
-// Filters restrict results, e.g. state_code=NY searches New York only. A filter which matches no address returns an empty set. An unrecognized filter name is ignored. Neither affects your lookup balance.
+// Filters restrict results. For example, a state_code of NY searches New York only. A filter which matches no address returns an empty set. An unrecognized filter name is ignored. Neither affects your lookup balance.
 //
-// Filters combine with AND logic, so state_code=CA&city=San Francisco requires both. A comma-separated value combines terms for one filter, e.g. postal_code_3=11225,11226,11238 accepts any of the three ZIP codes. Unless a parameter states otherwise, every filter takes multiple terms. The maximum is 10 filter terms.
+// Different filters combine with AND logic, so state_code set to CA with city set to San Francisco requires both. A comma-separated value combines terms for one filter: a postal_code_3 of 11225,11226,11238 accepts any of the three ZIP codes. Unless a parameter states otherwise, every filter takes multiple terms. The maximum is 10 filter terms.
 //
 // # Address bias
 //
-// Bias terms carry the bias_ prefix and promote addresses rather than restricting the set, so unmatched addresses still appear, lower down. For example, bias_state_code=NY,NJ favors addresses in New York and New Jersey, and bias_lonlat favors addresses near a point. Invalid bias terms have no effect. Multiple bias terms are allowed unless stated otherwise, with a combined maximum of 5.
+// Bias terms carry the bias_ prefix and promote addresses rather than restricting the set, so unmatched addresses still appear, lower down. For example, a bias_state_code of NY,NJ favors addresses in New York and New Jersey, and bias_lonlat favors addresses near a point. Invalid bias terms have no effect. Multiple bias terms are allowed unless stated otherwise, with a combined maximum of 5.
+//
+// # Result order
+//
+// Suggestions that match the query about equally well have no fixed order. Identical requests may return them in a different order, and a smaller limit is not the start of a larger one: for 100 main street, a hit in the top 3 at a limit of 5 is missing at a limit of 3. Request the number of suggestions you show, and do not rely on position among close matches.
 //
 // # Suggestion format
 //
@@ -180,7 +198,9 @@ func (c *Client) AddressVerify(ctx context.Context, body AddressVerifyBody, para
 //
 // The default rate limit is 3,000 requests per 5 minutes, counted per API key and IP address. The X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset headers report the current window.
 //
-// Autocomplete requests do not draw on your balance. Resolving a suggestion to a full address does.
+// Suggestions do not draw on your lookup balance. Retrieving a suggestion's full address costs a lookup.
+//
+// Suggestions are meant to be followed by a retrieve. We rate limit, then suspend, keys that autocomplete without retrieving suggestions.
 //
 // Calls GET /autocomplete/addresses.
 //
@@ -212,9 +232,9 @@ func (c *Client) RetrieveAddress(ctx context.Context, address string, params *Re
 	})
 }
 
-// FindPlace returns place suggestions for a query, ranked by relevance. Places cover countries, administrative areas, capitals and other administrative seats.
+// FindPlace returns place suggestions for a query, ranked by relevance. Places cover countries, administrative areas at every level (such as states, counties and districts), capitals and towns that are the seat of an administrative area. Other towns and villages are not covered, nor are districts within a town or city: a county seat matches, a district inside it does not. Historical places are excluded.
 //
-// # Implementing Place Autocomplete
+// # Implementing place autocomplete
 //
 // Retrieving a full place takes two requests:
 //
@@ -223,7 +243,7 @@ func (c *Client) RetrieveAddress(ctx context.Context, address string, params *Re
 //
 // A query returns at most 10 suggestions. An empty query returns an empty result set. Show users the descriptive_name. The API drops suggestions that share one, so each name in a response identifies a single place.
 //
-// # Rate Limiting and Cost
+// # Rate limiting and cost
 //
 // The rate limit is 3,000 requests per 5 minutes.
 //
@@ -321,7 +341,7 @@ func (c *Client) DeleteLicensee(ctx context.Context, key string, licensee string
 	})
 }
 
-// UpdateLicensee updates a licensee's address, postcode, allowed URLs and daily limit. Returns the updated licensee. The name is fixed at creation.
+// UpdateLicensee updates a licensee's address, ZIP or postal code, allowed URLs and daily limit. Returns the updated licensee. The name is fixed at creation.
 //
 // Calls POST /keys/{key}/licensees/{licensee}.
 //
@@ -383,7 +403,7 @@ func (c *Client) CreateConfig(ctx context.Context, key string, body CreateConfig
 	})
 }
 
-// RetrieveConfig returns a configuration by name. This request needs no user_token, so a browser integration can read its own configuration at runtime.
+// RetrieveConfig returns a configuration by name. This request needs no Management Key, so a browser integration can read its own configuration at runtime.
 //
 // Calls GET /keys/{key}/configs/{config}.
 //
@@ -429,11 +449,11 @@ func (c *Client) UpdateConfig(ctx context.Context, key string, config string, bo
 
 // EmailValidation validates an email address and reports whether it is deliverable.
 //
-// Requires an API Key licensed for email validation. A query over 320 characters is rejected.
+// Requires an API key licensed for email validation. A query over 320 characters is rejected.
 //
 // A validated address decrements your lookup balance. An address the API cannot check returns unknown and costs no lookup. An address whose domain does not resolve, or publishes no MX records, returns not_deliverable and also costs no lookup. Only those two domain failures populate suggestions. Every other response returns an empty list.
 //
-// Use test@iddqd.org to test your integration. It always returns the same deliverable response, costs no lookup and needs no email validation licence. The query is matched ignoring case and surrounding whitespace.
+// Use test@iddqd.org to test your integration. It always returns the same deliverable response, costs no lookup and works on a key without email validation. The query is matched ignoring case and surrounding whitespace.
 //
 // Calls GET /emails.
 //
@@ -447,13 +467,13 @@ func (c *Client) EmailValidation(ctx context.Context, query string, params *Emai
 	})
 }
 
-// PhoneNumberValidation validates a phone number and returns its country, its national and international formats, and the network it was originally assigned to.
+// PhoneNumberValidation validates a phone number and returns its country, its national and international formats and the network it was originally assigned to.
 //
-// Requires an API Key licensed for phone validation.
+// Requires an API key licensed for phone validation.
 //
 // Every query other than the test numbers below decrements your lookup balance, including a number that fails to parse and a number reported as invalid.
 //
-// Use a test number to test your integration. Each always returns the same response, costs no lookup and needs no phone validation licence.
+// Use a test number to test your integration. Each always returns the same response, costs no lookup and works on a key without phone validation.
 //
 // | Test number | Response |
 // | --- | --- |
